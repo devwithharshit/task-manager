@@ -38,6 +38,15 @@
             </div>
             <section class="panel">
                 <h2>Tickets</h2>
+                <div class="ticket-controls">
+                    <input class="search-input" type="text" placeholder="Search tickets..." disabled />
+                    <select class="priority-filter" disabled>
+                        <option value="all">All</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
                 <p class="empty-state">Create or select a project to view its tickets.</p>
                 <div class="tickets"></div>
             </section>

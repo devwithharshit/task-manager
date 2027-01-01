@@ -87,6 +87,8 @@ let ticketError = document.querySelector(".ticket-error");
 let modalHeading = document.querySelector("#modal-heading");
 let renameProjectBtn = document.querySelector(".rename-project-btn");
 let deleteProjectBtn = document.querySelector(".delete-project-btn");
+let searchInput = document.querySelector(".search-input");
+let priorityFilter = document.querySelector(".priority-filter");
 
 // create a project node
 function createProjectNode(name) {
@@ -143,6 +145,10 @@ function selectProject(project, projectNode) {
 
     projectNode.classList.add("active-project");
     projectNode.querySelector("button").setAttribute("aria-pressed", "true");
+    searchInput.value = "";
+    priorityFilter.value = "all";
+    searchInput.disabled = false;
+    priorityFilter.disabled = false;
     renderTickets();
 }
 
@@ -179,6 +185,9 @@ document.addEventListener("keydown", (e) => {
     }
 });
 
+searchInput.addEventListener("input", () => renderTickets());
+priorityFilter.addEventListener("change", () => renderTickets());
+
 renameProjectBtn.addEventListener("click", () => {
     const input = prompt("New project name:", activeProject.name);
     if (input === null) return;
@@ -214,6 +223,10 @@ deleteProjectBtn.addEventListener("click", () => {
     openModalBtn.disabled = true;
     renameProjectBtn.disabled = true;
     deleteProjectBtn.disabled = true;
+    searchInput.value = "";
+    priorityFilter.value = "all";
+    searchInput.disabled = true;
+    priorityFilter.disabled = true;
 });
 
 // create ticket inside active project
@@ -322,11 +335,25 @@ function renderTickets() {
 
     const total = activeProject.tickites.length;
     const done = activeProject.tickites.filter((t) => t.completed === true).length;
-    ticketCount.innerText = `${total} ticket(s) · ${done} of ${total} completed`;
-    emptyState.innerText = "No tickets in this project. Create your first ticket!";
-    emptyState.hidden = activeProject.tickites.length !== 0;
+    const query = searchInput.value.trim().toLowerCase();
+    const filterValue = priorityFilter.value;
 
-    activeProject.tickites.forEach((ticket) => {
+    const visible = activeProject.tickites.filter((t) => {
+        const matchSearch = t.title.toLowerCase().includes(query) || t.description.toLowerCase().includes(query);
+        const matchPriority = filterValue === "all" || t.priority === filterValue;
+        return matchSearch && matchPriority;
+    });
+
+    ticketCount.innerText = `Showing ${visible.length} of ${total} tickets · ${done} of ${total} completed`;
+
+    if (total === 0) {
+        emptyState.innerText = "No tickets in this project. Create your first ticket!";
+    } else {
+        emptyState.innerText = "No matching tickets found";
+    }
+    emptyState.hidden = visible.length !== 0;
+
+    visible.forEach((ticket) => {
         let ticketNode = createTicketNode(ticket);
         ticketList.appendChild(ticketNode);
     });
