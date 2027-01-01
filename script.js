@@ -15,7 +15,7 @@ function createProject(name) {
 }
 
 // validate input
-function validateInput(input) {
+function validateInput(input, skipProject = null) {
 
     if (input === "") {
         return "Project name is required";
@@ -25,7 +25,7 @@ function validateInput(input) {
         return "Name must be 3–30 characters";
     }
 
-    if (allProjects.some((p) => p.name.toLowerCase() === input.toLowerCase())) {
+    if (allProjects.some((p) => p !== skipProject && p.name.toLowerCase() === input.toLowerCase())) {
         return "A project with this name already exists";
     }
 
@@ -84,6 +84,7 @@ let ticketInfo = document.querySelector(".ticket-input-form");
 let createTicketBtn = document.querySelector(".create-ticket");
 let ticketError = document.querySelector(".ticket-error");
 let modalHeading = document.querySelector("#modal-heading");
+let renameProjectBtn = document.querySelector(".rename-project-btn");
 
 // create a project node
 function createProjectNode(name) {
@@ -129,6 +130,7 @@ function selectProject(project, projectNode) {
     activeProject = project;
     activeProjectName.innerText = activeProject.name;
     openModalBtn.disabled = false;
+    renameProjectBtn.disabled = false;
 
     let allProjectNodes = document.querySelectorAll(".projects li");
     allProjectNodes.forEach((node) => {
@@ -172,6 +174,23 @@ document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && createTicketModalFlag) {
         closeModal();
     }
+});
+
+renameProjectBtn.addEventListener("click", () => {
+    const input = prompt("New project name:", activeProject.name);
+    if (input === null) return;
+
+    const newName = input.trim();
+    const error = validateInput(newName, activeProject);
+    if (error !== "") {
+        alert(error);
+        return;
+    }
+
+    activeProject.name = newName;
+    activeProjectName.innerText = newName;
+    document.querySelector(".active-project button").innerText = newName;
+    saveData();
 });
 
 // create ticket inside active project
