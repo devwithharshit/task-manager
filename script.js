@@ -82,9 +82,11 @@ let closeModalBtn = document.querySelector(".close-modal-btn");
 let openModalBtn = document.querySelector(".open-modal-btn");
 let ticketInfo = document.querySelector(".ticket-input-form");
 let createTicketBtn = document.querySelector(".create-ticket");
+
 let ticketError = document.querySelector(".ticket-error");
 let modalHeading = document.querySelector("#modal-heading");
 let renameProjectBtn = document.querySelector(".rename-project-btn");
+let deleteProjectBtn = document.querySelector(".delete-project-btn");
 
 // create a project node
 function createProjectNode(name) {
@@ -131,6 +133,7 @@ function selectProject(project, projectNode) {
     activeProjectName.innerText = activeProject.name;
     openModalBtn.disabled = false;
     renameProjectBtn.disabled = false;
+    deleteProjectBtn.disabled = false;
 
     let allProjectNodes = document.querySelectorAll(".projects li");
     allProjectNodes.forEach((node) => {
@@ -191,6 +194,26 @@ renameProjectBtn.addEventListener("click", () => {
     activeProjectName.innerText = newName;
     document.querySelector(".active-project button").innerText = newName;
     saveData();
+});
+
+deleteProjectBtn.addEventListener("click", () => {
+    const ok = confirm(`Delete "${activeProject.name}"? All its tickets will also be deleted.`);
+    if (ok === false) return;
+
+    allProjects = allProjects.filter((p) => p !== activeProject);
+    document.querySelector(".active-project").remove();
+    activeProject = null;
+    saveData();
+
+    // workspace ko shuru jaisa karo
+    activeProjectName.innerText = "Select a project";
+    ticketCount.innerText = "No active project";
+    ticketList.innerHTML = "";
+    emptyState.innerText = "Create or select a project to view its tickets.";
+    emptyState.hidden = false;
+    openModalBtn.disabled = true;
+    renameProjectBtn.disabled = true;
+    deleteProjectBtn.disabled = true;
 });
 
 // create ticket inside active project
