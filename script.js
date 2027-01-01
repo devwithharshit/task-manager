@@ -158,7 +158,8 @@ function createTicket(ticketData) {
         id: ticketId,
         title: ticketData.title,
         description: ticketData.description,
-        priority: ticketData.priority
+        priority: ticketData.priority,
+        completed: false
     };
 
     ticketId++;
@@ -176,7 +177,7 @@ ticketInfo.addEventListener("submit", (e) => {
 
     const error = validateTicket(ticketData.title, ticketData.description, ticketData.priority);
     if (error !== "") {
-        ticketError.innerText = "";
+        ticketError.innerText = error;
         return;
     }
 
@@ -200,6 +201,7 @@ function createTicketNode(ticket) {
         </div>
         <h3 class="ticket-title"></h3>
         <p class="ticket-description"></p>
+        <label class="ticket-status"><input type="checkbox" class="complete-checkbox"> <span class="status-text"></span></label>
         <div class="ticket-actions">
             <button class="edit-ticket-btn secondary-btn" type="button">Edit</button>
             <button class="delete-ticket-btn" type="button">Delete</button>
@@ -210,6 +212,18 @@ function createTicketNode(ticket) {
     ticketNode.querySelector(".ticket-title").innerText = ticket.title;
     ticketNode.querySelector(".ticket-description").innerText = ticket.description;
     ticketNode.querySelector(".ticket-priority").innerText = ticket.priority;
+
+    let checkbox = ticketNode.querySelector(".complete-checkbox");
+    checkbox.checked = ticket.completed === true;
+    ticketNode.querySelector(".status-text").innerText = ticket.completed ? "Completed" : "Pending";
+    if (ticket.completed) {
+        ticketNode.classList.add("completed");
+    }
+
+    checkbox.addEventListener("change", () => {
+        ticket.completed = checkbox.checked;
+        renderTickets();
+    });
 
     let editTicketBtn = ticketNode.querySelector(".edit-ticket-btn");
     let deleteTicketBtn = ticketNode.querySelector(".delete-ticket-btn");
@@ -230,7 +244,9 @@ function renderTickets() {
     ticketList.innerHTML = "";
     if (activeProject === null) return;
 
-    ticketCount.innerText = activeProject.tickites.length + " ticket(s)";
+    const total = activeProject.tickites.length;
+    const done = activeProject.tickites.filter((t) => t.completed === true).length;
+    ticketCount.innerText = `${total} ticket(s) · ${done} of ${total} completed`;
     emptyState.innerText = "No tickets in this project. Create your first ticket!";
     emptyState.hidden = activeProject.tickites.length !== 0;
 
