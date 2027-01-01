@@ -1,6 +1,7 @@
 let allProjects = []
 let activeProject = null;
 let ticketId = 1;
+let editingTicketId = null;
 
 // create
 function createProject(name) {
@@ -64,6 +65,7 @@ let openModalBtn = document.querySelector(".open-modal-btn");
 let ticketInfo = document.querySelector(".ticket-input-form");
 let createTicketBtn = document.querySelector(".create-ticket");
 let ticketError = document.querySelector(".ticket-error");
+let modalHeading = document.querySelector("#modal-heading");
 
 // create a project node
 function createProjectNode(name) {
@@ -134,6 +136,9 @@ function closeModal() {
     ticketInfo.reset();
     openModalBtn.focus();
     ticketError.innerText = "";
+    editingTicketId = null;
+    modalHeading.innerText = "Create ticket";
+    createTicketBtn.innerText = "Create ticket";
 }
 
 openModalBtn.addEventListener("click", () => {
@@ -182,7 +187,15 @@ ticketInfo.addEventListener("submit", (e) => {
     }
 
     ticketError.innerText = "";
-    createTicket(ticketData);
+    if (editingTicketId !== null) {
+        const ticket = activeProject.tickites.find((t) => t.id === editingTicketId);
+        ticket.title = ticketData.title;
+        ticket.description = ticketData.description;
+        ticket.priority = ticketData.priority;
+    } else {
+        createTicket(ticketData);
+    }
+
     console.log(allProjects);
     renderTickets();
     closeModal();
@@ -257,11 +270,16 @@ function renderTickets() {
 }
 
 function editTicket(id) {
-    // TODO: Find the ticket in activeProject.tickites using its id.
-    // TODO: Open the modal and prefill title, description and priority.
-    // TODO: Update the existing object instead of creating a new ticket.
-    // TODO: Render tickets again.
-    console.log("TODO: Edit ticket", id);
+    const ticket = activeProject.tickites.find((t) => t.id === id);
+    editingTicketId = id;
+
+    ticketInfo.querySelector("[name='title']").value = ticket.title;
+    ticketInfo.querySelector("[name='description']").value = ticket.description;
+    ticketInfo.querySelector(`[name='priority'][value='${ticket.priority}']`).checked = true;
+
+    modalHeading.innerText = "Edit ticket";
+    createTicketBtn.innerText = "Save changes";
+    openModal();
 }
 
 function deleteTicket(id) {
