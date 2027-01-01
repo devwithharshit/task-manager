@@ -48,6 +48,24 @@ function validateTicket(title, description, priority) {
     return "";
 }
 
+function saveData() {
+    const data = { allProjects: allProjects, ticketId: ticketId };
+    localStorage.setItem("taskManagerData", JSON.stringify(data));
+}
+
+function loadData() {
+    const saved = localStorage.getItem("taskManagerData");
+    if (saved === null) return;
+
+    const data = JSON.parse(saved);
+    allProjects = data.allProjects;
+    ticketId = data.ticketId;
+
+    allProjects.forEach((p) => {
+        renderProjects(p.name, p);
+    });
+}
+
 // dom
 let projectList = document.querySelector(".projects");
 let projectError = document.querySelector(".project-error");
@@ -102,6 +120,7 @@ createProjectBtn.addEventListener("click", () => {
     let newProject = createProject(projectName);
     console.log(allProjects);
     renderProjects(projectName, newProject);
+    saveData();
     projectNameInput.value = "";
 });
 
@@ -197,6 +216,7 @@ ticketInfo.addEventListener("submit", (e) => {
     }
 
     console.log(allProjects);
+    saveData();
     renderTickets();
     closeModal();
 });
@@ -235,6 +255,7 @@ function createTicketNode(ticket) {
 
     checkbox.addEventListener("change", () => {
         ticket.completed = checkbox.checked;
+        saveData();
         renderTickets();
     });
 
@@ -287,5 +308,8 @@ function deleteTicket(id) {
     if (ok === false) return;
 
     activeProject.tickites = activeProject.tickites.filter((t) => t.id !== id);
+    saveData();
     renderTickets();
 }
+
+loadData();
