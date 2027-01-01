@@ -31,6 +31,22 @@ function validateInput(input) {
     return "";
 }
 
+function validateTicket(title, description, priority) {
+    if (activeProject === null) {
+        return "Select a project first";
+    }
+    if (title.length < 3 || title.length > 60) {
+        return "Title must be 3-60 characters";
+    }
+    if (description.length < 5 || description.length > 300) {
+        return "Description must be 5-300 characters";
+    }
+    if (!["high", "medium", "low"].includes(priority)) {
+        return "Choose a valid priority";
+    }
+    return "";
+}
+
 // dom
 let projectList = document.querySelector(".projects");
 let projectError = document.querySelector(".project-error");
@@ -47,6 +63,7 @@ let closeModalBtn = document.querySelector(".close-modal-btn");
 let openModalBtn = document.querySelector(".open-modal-btn");
 let ticketInfo = document.querySelector(".ticket-input-form");
 let createTicketBtn = document.querySelector(".create-ticket");
+let ticketError = document.querySelector(".ticket-error");
 
 // create a project node
 function createProjectNode(name) {
@@ -116,6 +133,7 @@ function closeModal() {
     createTicketModalFlag = false;
     ticketInfo.reset();
     openModalBtn.focus();
+    ticketError.innerText = "";
 }
 
 openModalBtn.addEventListener("click", () => {
@@ -153,6 +171,16 @@ ticketInfo.addEventListener("submit", (e) => {
 
     const formData = new FormData(ticketInfo);
     const ticketData = Object.fromEntries(formData);
+    ticketData.title = ticketData.title.trim();
+    ticketData.description = ticketData.description.trim();
+
+    const error = validateTicket(ticketData.title, ticketData.description, ticketData.priority);
+    if (error !== "") {
+        ticketError.innerText = "";
+        return;
+    }
+
+    ticketError.innerText = "";
     createTicket(ticketData);
     console.log(allProjects);
     renderTickets();
@@ -221,8 +249,9 @@ function editTicket(id) {
 }
 
 function deleteTicket(id) {
-    // TODO: Remove the ticket with the given id from activeProject.tickites.
-    // TODO: Render tickets again.
-    console.log("TODO: Delete ticket", id);
-}
+    const ok = confirm("Delete this ticket?");
+    if (ok === false) return;
 
+    activeProject.tickites = activeProject.tickites.filter((t) => t.id !== id);
+    renderTickets();
+}
